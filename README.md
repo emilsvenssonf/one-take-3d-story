@@ -1,6 +1,6 @@
 # One-Take 3D Story
 
-A free skill for Claude that makes vertical 3D Shorts in real Blender, on your own computer.
+A free skill for Claude that makes vertical 3D Shorts, on your own computer.
 
 You give it a script and a voiceover. Claude builds the 3D scene, times every camera move to the spoken words, renders it,
 and adds the sound and captions. No AI video generator.
