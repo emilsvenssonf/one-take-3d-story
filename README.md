@@ -1,6 +1,7 @@
 # One-Take 3D Story
 
-A free skill for Claude that makes vertical 3D Shorts, on your own computer.
+A free skill for Claude that makes vertical 3D Shorts, on your own computer. No Blender: Claude writes
+the whole 3D scene as code, and a hidden browser window draws it.
 
 You give it a script and a voiceover. Claude builds the 3D scene, times every camera move to the spoken words, renders it,
 and adds the sound and captions. No AI video generator.
@@ -25,11 +26,10 @@ Claude copies the skill, checks what is missing, and downloads it. It only has t
 <details>
 <summary>Install it by hand</summary>
 
-**1. Get the programs:** [Blender 5](https://www.blender.org/download/), [ffmpeg](https://ffmpeg.org/download.html) and
+**1. Get the programs:** Chrome or Edge (Windows already has Edge), [ffmpeg](https://ffmpeg.org/download.html) and
 [Python 3.10 or newer](https://www.python.org/downloads/). On Windows you can use PowerShell:
 
 ```powershell
-winget install -e --id BlenderFoundation.Blender
 winget install -e --id Gyan.FFmpeg
 winget install -e --id Python.Python.3.12
 ```
@@ -106,10 +106,10 @@ For a "what if" video like the helicopter one, say "explainer format" instead of
 ## Good to know
 
 - **Claude stops once** to show you the stills. Approve them before the long render.
-- **Render time** on an RTX 5080: about 5 minutes for an explainer, 20 to 25 minutes for a story with four people. Slower cards take longer.
-- **The Blender connector is optional here.** The skill starts Blender by itself in the background.
-- **Your own Blender stays as it is.** The skill keeps its own Blender profile and files in `~/.cache/one-take-3d-story`.
-- **Tested on Windows 11** with Blender 5.3 and an NVIDIA card. The Mac steps are not tested yet. If something breaks,
+- **Render time** on an RTX 5080: about 1.5 minutes for an explainer and 5 minutes for a story with six people. Slower cards take longer. A computer without a graphics card is not tested.
+- **Coming from the Blender version?** Run setup once more. It keeps the characters and props you already have. Scenes made for the old version need changes
+  before they build; the four examples show how.
+- **Tested on Windows 11** with an NVIDIA card. The Mac steps are not tested yet. If something breaks,
   [open an issue](https://github.com/emilsvenssonf/one-take-3d-story/issues).
 - **Make your own stories.** Copy the pace and the camera work of a channel you like, never its scripts, characters or shots.
 
@@ -118,7 +118,7 @@ For a "what if" video like the helicopter one, say "explainer format" instead of
 ## License
 
 The skill is [MIT](LICENSE). The bundled sound effects are CC0, with their sources in each `sfx/CREDITS.txt`. The Poppins font is
-under the SIL Open Font License. Setup downloads the MPFB add-on from blender.org, characters from MakeHuman and props from
-[Poly Haven](https://polyhaven.com), each under its own free license.
+under the SIL Open Font License. Setup downloads [three.js](https://threejs.org) (MIT), MakeHuman characters (CC0) and props from
+[Poly Haven](https://polyhaven.com) (CC0). The basic body comes out of the MPFB package on blender.org: only its data files are used, nothing in it is run.
 
-Not affiliated with Anthropic, Blender, YouTube or any YouTube channel.
+Not affiliated with Anthropic, YouTube or any YouTube channel.

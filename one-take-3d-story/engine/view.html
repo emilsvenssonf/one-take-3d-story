@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>one-take-3d-story</title>
+<script type="importmap">{"imports": {"three": "./c/three/build/three.module.js", "three/addons/": "./c/three/examples/jsm/"}}</script>
+<script type="module">
+const say = (kind, x) => fetch('./say/' + kind, {method: 'POST', body: String(x?.stack || x)});
+addEventListener('error', e => say('error', e.error || e.message)); addEventListener('unhandledrejection', e => say('error', e.reason));
+const err = console.error; console.error = (...a) => { err(...a); say('note', a.map(String).join(' ').slice(0, 3000)); };
+import('./s/engine/view.js').then(m => m.main(say)).catch(e => say('error', e));
+</script>

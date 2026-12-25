@@ -3,7 +3,7 @@
   python -I polyhaven.py search models "pine tree" --limit 10
   python -I polyhaven.py search hdris "night" --limit 10
   python -I polyhaven.py search textures "forest ground"
-  python -I polyhaven.py get pine_tree_01 --to assets/polyhaven --res 1k            (a model: .blend with its textures)
+  python -I polyhaven.py get pine_tree_01 --to assets/polyhaven --res 1k            (a model: .gltf with its textures)
   python -I polyhaven.py get moonless_golf --to assets/polyhaven --res 2k           (an HDRI: .exr)
   python -I polyhaven.py get forest_leaves_02 --to assets/polyhaven --res 1k        (a texture set: diffuse, normal, rough)
   add --dry-run to see the files and sizes without downloading.
@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://api.polyhaven.com"
-UA = {"User-Agent": "blender-3d-short-skill/1.0"}
+UA = {"User-Agent": "one-take-3d-story/2.0"}
 TYPES = {"models": "models", "hdris": "hdris", "textures": "textures"}
 
 
@@ -65,16 +65,9 @@ def pick_files(kind, files, res):
         r = best_res(files["hdri"])
         take(r.get("exr") or r.get("hdr"))
     elif kind == "models":
-        # Some .blend files are huge (pine_tree_01 1k: 570 MB); take whichever format is smaller.
-        options = []
-        for fmt in ("gltf", "blend", "fbx"):
-            if fmt in files:
-                e = best_res(files[fmt]).get(fmt)
-                if e:
-                    size = e.get("size", 0) + sum(i.get("size", 0) for i in e.get("include", {}).values())
-                    options.append((size, fmt, e))
-        options.sort(key=lambda o: o[0])
-        take(options[0][2])
+        if "gltf" not in files:
+            sys.exit("this model has no .gltf file, so it cannot be used: pick another")
+        take(best_res(files["gltf"])["gltf"])
     else:
         for m in ("Diffuse", "nor_gl", "Rough", "AO", "Displacement", "arm"):
             if m in files:
@@ -110,7 +103,7 @@ def get(aid, to, res, dry, max_mb=150):
                     break
                 fh.write(chunk)
         os.replace(dst + ".part", dst)
-    main_file = next((os.path.join(folder, k) for k in files if k.endswith((".blend", ".gltf", ".exr", ".hdr"))), folder)
+    main_file = next((os.path.join(folder, k) for k in files if k.endswith((".gltf", ".exr", ".hdr"))), folder)
     plan["main"] = main_file
     log_path = os.path.join(os.path.abspath(to), "polyhaven_log.json")
     log = json.load(open(log_path, encoding="utf-8")) if os.path.exists(log_path) else []
