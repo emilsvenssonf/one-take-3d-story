@@ -1,11 +1,12 @@
 ---
 name: one-take-3d-story
-description: Make vertical 3D Shorts in real Blender on this computer, in three formats. STORY - a ~30 s first-person social disaster told as one continuous camera take with big-faced 3D people, whip moves on the words and white captions. FAST STORY - the same kind of story at ~21 s with a new shot on every sentence, none over 2 s, recorded sound effects. EXPLAINER - a ~25 s "what if" film cut from up to 20 realistic outdoor shots (slow motion, cutaway, numbers). Also measures any linked Short and rebuilds its format shot by shot. Use this skill whenever the user wants a 3D story Short, storytime animation, one-take 3D video, plot-twist story, "what if" or "what happens when" 3D explainer in Blender, says "like that Short with the ring / the helicopter", "Blender story", or links a Short in one of these looks and asks to recreate it - even if they only give a topic. Not for flat cartoon shorts (cartoon-3d-short, scary-3d-short, drama-3d-short) or quick three.js explainers (anim-zach-d-films).
+description: Make vertical 3D Shorts on this computer, all in code Claude writes and runs (no Blender), in three formats. STORY - a ~30 s first-person social disaster told as one continuous camera take with big-faced 3D people, whip moves on the words and white captions. FAST STORY - the same kind of story at ~21 s with a new shot on every sentence, none over 2 s, recorded sound effects. EXPLAINER - a ~25 s "what if" film cut from up to 20 realistic outdoor shots (slow motion, cutaway, numbers). Also measures any linked Short and rebuilds its format shot by shot. Use this skill whenever the user wants a 3D story Short, storytime animation, one-take 3D video, plot-twist story, "what if" or "what happens when" 3D explainer, says "like that Short with the ring / the helicopter", or links a Short in one of these looks and asks to recreate it - even if they only give a topic. Not for flat cartoon shorts (cartoon-3d-short, scary-3d-short, drama-3d-short) or quick three.js explainers (anim-zach-d-films).
 ---
 
 # 3D story and what-if Shorts
 
-You write a small script, build it as a real 3D scene, and let the words of the voice time every move. The kit carries the look, the speed and the
+You write a small Python script that describes a real 3D scene, and let the words of the voice time every move. A hidden Chrome or Edge window draws it
+(three.js, on the graphics card); no 3D program is involved. The kit carries the look, the speed and the
 checks, so your effort goes into idea, modelling, acting and framing.
 
 Paths: `SKILL` = this folder, `PROJECT` = a new folder per video. On a Mac, `python` is `python3`.
@@ -29,7 +30,7 @@ Paths: `SKILL` = this folder, `PROJECT` = a new folder per video. On a Mac, `pyt
    shot closely (`ffmpeg -ss A -t B -vf fps=8,scale=150:-1,tile=13x1`), and write per shot: start, subject size and place in the frame, height of
    the horizon, camera move, what happens on which word. This table is what you build.
 1. **Setup** (first time): `python SKILL/scripts/setup.py --check`; if something is missing, tell the user it downloads about 1.2 GB of free (CC0)
-   characters, props, skies and ground, then run it without `--check`.
+   characters, props, skies, ground and three.js, then run it without `--check`.
 2. **Script** to `PROJECT/script.txt`. Offer three ideas unless the user gave one. **The user approves the script** before you build.
    To put lines at fixed seconds, start each with `[2.36] `.
 3. **Voice.** `voice.py draft PROJECT` makes a free robotic draft; for the final, ask about a real voice and save it as `PROJECT/voice/voice.wav`. Then
@@ -37,7 +38,7 @@ Paths: `SKILL` = this folder, `PROJECT` = a new folder per video. On a Mac, `pyt
    Fast story: `voice.py tight PROJECT` after the voice cuts every pause to about 0.2 s and does `words` too. Do not run it twice or on a fitted voice.
    **Sound effects:** put recordings in `PROJECT/sfx/NAME.mp3|wav|ogg` and use NAME in `hits`. CC0 ones: Freesound search with its CC0 filter; open each sound's page to confirm.
 4. **Scene.** Copy the example of your format to `PROJECT/scene.py` and change it. Build: `build.py PROJECT`. Fix every `WARN` over 0.05 m.
-5. **Stills.** `build.py PROJECT --stills 0.5,2,4,...`: one per hold or shot start and end, 10-20 at once (about 25 s). Compare with the reference table, fix all
+5. **Stills.** `build.py PROJECT --stills 0.5,2,4,...`: one per hold or shot start and end, 10-20 at once (about 15 s, plus 10-25 s for the build). Compare with the reference table, fix all
    you see in one go, repeat. Three or four rounds are normal. Look for: the twist visible before its word, camera inside something, hands through
    props, the subject cut off, the key thing under the captions (y 72-81 %).
 6. **Polish, before the user sees anything.** Once the stills are correct, tell yourself: **"Make the visuals look better."** A first version that
@@ -45,9 +46,9 @@ Paths: `SKILL` = this folder, `PROJECT` = a new folder per video. On a Mac, `pyt
    shadow, small real-world details on the main objects, a fuller background, colour, framing. Keep the story, timing and format look. Build, render the same
    stills again, compare, and keep only what looks better. Do this without asking or showing the plain version; two rounds at most.
 7. **Approval.** Show the user the polished stills. **They approve before the long render.**
-8. **Render** in the background: `render.py PROJECT`. It picks one or two workers by how busy the graphics card is, and draws every 8th frame first:
-   **open `out/preview.png` as soon as the log names it** (after about an eighth of the time) and stop your own render if something is wrong. RTX 5080:
-   explainer about 5 minutes, story with four people 20-25 minutes (twice that while a game is open). It can be stopped and started again.
+8. **Render** in the background: `render.py PROJECT`. It draws every 8th frame first: **open `out/preview.png` as soon as the log names it** (after about an eighth
+   of the time) and stop your own render if something is wrong. RTX 5080: explainer
+   about 1.5 minutes, story with six people about 5. It can be stopped and started again.
 9. **Finish**, one command, about a minute: `finish.py PROJECT [--ref ref.mp4]`. Sound, video, captions, checks, phone copy. `FAIL` must be fixed, `look` must be
    judged. Open `out/qa_sheet.png`, and with `--ref` also `out/compare.png`.
 10. **Deliver** `out/final.mp4` (and `out/clean.mp4`, no captions). Say which voice was used, what differs from the reference, what was not checked.

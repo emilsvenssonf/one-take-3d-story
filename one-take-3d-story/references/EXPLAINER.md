@@ -33,27 +33,27 @@ Same story at ~24 s with about 18 shots, none over 2 s except one or two that tr
 - `qa.py` checks it by itself when shots average 2.5 s or less: longest shot, longest pause, and that each sentence has its cut. A shot that moves under ~3 grey levels a frame on the draft looks frozen: restage it.
 - Sound: recorded files in `sfx/`; rotor bed at .20-.25, taken away in slow motion; gunshot, hit, slam at .9-1.0; ticks and pops at .4-.5.
 
-## Tools (`blender/world.py`)
+## Tools (`engine/world.py`)
 - The default sky and ground come with `setup.py`. Others: `python -I SKILL/scripts/polyhaven.py get NAME --to ~/.cache/one-take-3d-story/lib/NAME --res 4k` (CC0).
 - `sky(hdri, sun_az=, sat=, gamma=, tint=)`: lights the scene and turns the picture so the sun stands at `sun_az`. A second lamp is not needed.
   `ground(asset, size=, relief=, tint=, val=, haze=)`: endless, no visible tiling, haze at the horizon.
 - Modelling: `loft(name, rings, m)` with `oval(c, a, b, k=)` for bodies, booms and fairings; `plate2(name, outline, thickness, m)` for fins;
   `lathe`, `tube`, `box` from the kit; `group(name, objs)`. A shell with windows: paint a side-view plan (glass, stripe, seam) and project it, as the example does.
   Silver parts, seams, bolts, struts and an interior behind the glass make it look real more than polygons do.
-- Time: `bake(obj, fn, t0, t1)` for flight paths, `step(socket or obj, path, [(t, v)], linear=)` for switches and ramps, `spin(obj, axis, [(t, rpm), (t, rpm, angle)], END)`,
+- Time: `bake(obj, fn, t0, t1)` for flight paths (`fn` must depend on `t` alone), `step(target, 'path', [(t, v)], linear=)` (target = an object, `lamp.data` or a `Value`) for switches and ramps, `spin(obj, axis, [(t, rpm), (t, rpm, angle)], END)`,
   `show(obj, t0, t1)`, `light_mat(..., soft=True)` for flash and smoke.
 - Camera: `cam = film_camera(); shots(cam, [(cut, [(t, pos, look, dict(fov=, roll=, fstop=)), ...]), ...], END)`. `pos` and `look` may be functions of `t`, to ride with a bullet.
 - Sound: `cues(END, hits=[(t, 'gunshot|zip|crack|thud|boom|pop')], rotor=[(t0, t1, beats per second, loudness)])`.
 
 ## Traps
-- Skin through a shirt when the arms move: a DISPLACE modifier (mid_level 0, strength .016) on `NAME_wear2`, see `example-explainer-fast`. Check people at full size, the small sheet hides it.
+- Skin through a shirt when the arms move: give the shirt a third value in `wear`, `('elvs_crude_t-shirt_male', '#c9ccd0', .016)` = 16 mm further out, see `example-explainer-fast`. Check people at full size, the small sheet hides it.
 - A camera on a blade or wheel looks IN along it, with the machine behind; looking out shows only blurred ground.
 - What must stay in view during a whip (the hero after a gunshot) needs its own look key: a camera that follows the arm ends in empty sky.
 - Say and show the same thing: "punches right through" is a hole, not a blade torn off.
 - Things may change between shots: height, angle, size, colour. Viewers never notice, and it is how a thin blade becomes readable. Use `step` on the cut.
-- A new shape key starts at 0: set it. Parts that stay hidden still need `show()`.
-- Motion blur draws the fast rotor by itself (`spin` sets the extra steps). Do not model a blur disc.
-- Text over sky: `font='<builtin>'`, light grey-blue, `depth=.05`.
+- Parts that stay hidden still need `show()`.
+- Motion blur draws the fast rotor by itself. Do not model a blur disc.
+- Text over sky: light grey-blue, `depth=.05`, two lines with `line=.8`.
 - A flash with a hard edge looks like a cartoon star: strength 5 with `soft=True`, and let `glow` in style.json do the rest.
 - **Stiff motion** passes every number in `qa.py`, so look for it yourself: put strips of every 5th frame of the reference and yours above each other, shot by shot. What made the first version stiff:
   - the camera stood still at each cut (`shots()` now keeps it moving; add `roll` of 2-6 degrees in fast moves and `jolts=[(t, degrees)]` on shots and impacts);
@@ -61,6 +61,4 @@ Same story at ~24 s with about 18 shots, none over 2 s except one or two that tr
   - nothing passed close to the lens: let a big part (a blade, a wing) sweep past the camera while it flies in;
   - the followed thing was nailed to the middle: let it drift by 5-10 % of the picture;
   - no kick: a gun jumps back and up in .05 s and settles in .3 s, and what is hit shudders.
-- People are the slow part (1.5 s of a 1.9 s frame): keep them to one or two shots. Everything else draws in about 0.4 s. Fewer samples save almost nothing.
 - Hidden inner parts must appear after the skin opens, not with the cut: look at the frames before the opening too.
-- Start with `for o in list(sc.objects): bpy.data.objects.remove(o)`, or the default cube stands in your desert.

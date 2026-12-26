@@ -1,6 +1,5 @@
 """What-if explainer: a bullet meets a helicopter rotor. Every cut hangs on a word of the voice."""
 import os; exec(open(os.environ['KIT'], encoding='utf8').read())
-for o in list(sc.objects): bpy.data.objects.remove(o)   # Blender's start-up cube, lamp and camera
 P = os.environ['PROJECT']; END = 27.1; Z = V((0, 0, 0))
 C2, C3, C4, C5, C6 = T('Those') + .45, T('than') + .1, T('hour', end=True) - .15, T('Many') + .37, T('Still') + .19   # the five cuts
 SHOT = T('What') + .56; HIT = T('off', end=True) - .2; OPEN = T('core') + .15; LAND = 26.2
@@ -10,7 +9,7 @@ RED = mat('Red', '#7a070c', .28, coat=1); SIL = mat('Silver', '#c9ced2', .22, 1)
 B = []
 def paint_map():
     """Side-view paint plan drawn with the mesh kit: red channel glass, green white stripes, blue dark seams."""
-    w, h = 2700, 1600; X, Zz = np.meshgrid(np.linspace(-1.7, 1.0, w), np.linspace(.4, 2.0, h)); im = np.zeros((h, w, 4), np.float32); im[..., 3] = 1
+    w, h = 2700, 1600; X, Zz = np.meshgrid(np.linspace(-1.7, 1.0, w), np.linspace(.4, 2.0, h)); im = np.zeros((h, w, 3), np.float32)
     def poly(pts, r=0):   # signed distance to a rounded convex outline (counter-clockwise)
         d = np.full(X.shape, -9.0, np.float32); n = len(pts)
         for (x0, z0), (x1, z1) in zip(pts, pts[1:] + pts[:1]): l = math.hypot(x1 - x0, z1 - z0); d = np.maximum(d, ((X - x0) * (z1 - z0) - (Zz - z0) * (x1 - x0)) / l + r)
@@ -23,16 +22,13 @@ def paint_map():
     wind = rpoly([(-1.72, .99), (-.80, 1.03), (-.64, 1.70), (-.72, 2.05), (-1.72, 2.05)], .05); door = rpoly([(-.70, 1.03), (.10, 1.06), (.16, 1.46), (.02, 1.68), (-.54, 1.70)], .09)
     im[..., 0] = np.maximum(aa(wind), aa(door)); im[..., 2] = np.maximum(aa(np.abs(wind) - .009), aa(np.abs(door) - .009)); frame = rpoly([(-.78, .64), (.16, .64), (.24, 1.46), (.05, 1.77), (-.60, 1.78)], .1); im[..., 2] = np.maximum(im[..., 2], .8 * aa(np.abs(frame) - .003))
     for off, th in ((0, .018), (-.055, .009)): c = .86 + off + .05 * np.sin((X + 1.7) * 1.5) + .11 * np.clip(X + .2, 0, 2) ** 1.5; im[..., 1] = np.maximum(im[..., 1], aa(np.abs(Zz - c) - th))
-    i = bpy.data.images.new('PaintPlan', w, h, float_buffer=False); i.colorspace_settings.name = 'Non-Color'; i.pixels.foreach_set(im.ravel()); i.pack(); return i
-def shell_mat():
-    m = bpy.data.materials.new('Shell'); m.use_nodes = True; t = m.node_tree; N = t.nodes.new; L = t.links.new; p = pb(m); tc = N('ShaderNodeTexCoord'); s = N('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], s.inputs[0]); c = N('ShaderNodeCombineXYZ')
-    for ax, k, lo, n in ((0, 0, -1.7, 2.7), (2, 1, .4, 1.6)): r = N('ShaderNodeMapRange'); r.inputs[1].default_value = lo; r.inputs[2].default_value = lo + n; L(s.outputs[ax], r.inputs[0]); L(r.outputs[0], c.inputs[k])
-    im = N('ShaderNodeTexImage'); im.image = paint_map(); im.extension = 'EXTEND'; L(c.outputs[0], im.inputs[0]); q = N('ShaderNodeSeparateColor'); L(im.outputs[0], q.inputs[0])
-    def mix(f, a, b): x = N('ShaderNodeMix'); x.data_type = 'RGBA'; L(f, x.inputs[0]); [L(v, x.inputs[k]) if hasattr(v, 'links') else setattr(x.inputs[k], 'default_value', (*hexc(v), 1)) for k, v in ((6, a), (7, b))]; return x.outputs[2]
-    geo = N('ShaderNodeNewGeometry'); L(mix(geo.outputs['Backfacing'], mix(q.outputs[2], mix(q.outputs[1], '#7a070c', '#e9e9e6'), '#0a0a0c'), '#a89674'), p.inputs['Base Color']); p.inputs['Roughness'].default_value = .27; p.inputs['Coat Weight'].default_value = 1; p.inputs['Coat Roughness'].default_value = .05
-    ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L(s.outputs[1], ab.inputs[0]); pil = N('ShaderNodeMath'); pil.operation = 'GREATER_THAN'; pil.inputs[1].default_value = .032; L(ab.outputs[0], pil.inputs[0]); g = N('ShaderNodeMath'); g.operation = 'MULTIPLY'; L(pil.outputs[0], g.inputs[0]); L(q.outputs[0], g.inputs[1])
-    tr = N('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.95, .97, .98, 1); gl = N('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .02; fr = N('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.45; gm = N('ShaderNodeMixShader'); L(fr.outputs[0], gm.inputs[0]); L(tr.outputs[0], gm.inputs[1]); L(gl.outputs[0], gm.inputs[2])
-    o = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); mx = N('ShaderNodeMixShader'); L(g.outputs[0], mx.inputs[0]); L(p.outputs[0], mx.inputs[1]); L(gm.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); return m
+    return image('PaintPlan', im[::-1])
+def shell_mat():   # red paint, white stripes, dark seams, see-through windows, beige inside
+    return mat('Shell', '#7a070c', .27, coat=1, images=dict(plan=paint_map()), glsl='''
+        vec3 q = texture2D(plan, (p.xz - vec2(-1.7, .4)) / vec2(2.7, 1.6)).rgb;
+        col = back ? hex(0xa89674) : mix(mix(col, hex(0xe9e9e6), q.g), hex(0x0a0a0c), q.b);
+        float edge = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+        if (abs(p.y) > .032 && q.r > .5) { alpha = back ? .05 + .8 * smoothstep(.2, .45, edge) : .06 + .7 * pow(edge, 4.); col = hex(0x2a241c); }''')   # the far pane mirrors the dark cabin when seen from the side
 xs = [-1.56, -1.50, -1.36, -1.15, -.85, -.45, 0, .42, .80]; top = [.98, 1.10, 1.27, 1.45, 1.66, 1.81, 1.84, 1.76, 1.52]; bot = [.86, .77, .68, .61, .56, .54, .55, .62, .84]; hw = [.07, .20, .34, .47, .57, .61, .59, .50, .33]
 S = [-1.56 + 2.36 * (i / 70) ** 1.35 for i in range(71)]; B.append(loft('Cabin', [oval((x, 0, (smooth(xs, top, x, False) + smooth(xs, bot, x, False)) / 2), smooth(xs, hw, x, False), (smooth(xs, top, x, False) - smooth(xs, bot, x, False)) / 2, 96, 2.45) for x in S], shell_mat(), split=0))
 for y in (-.27, .27): B += [box('SeatBase', (.5, .44, .22), (-.18, y, .82), SEAT, .06), box('SeatBack', (.14, .34, .58), (.10, y * .8, 1.14), SEAT, .06), box('Headrest', (.08, .24, .14), (.12, y * .7, 1.48), SEAT, .04)]
@@ -58,15 +54,13 @@ heli = group('Heli', B)
 HUB = V((.18, 0, 2.80)); JOINT = 2.35; TIP = 3.84; CH = .20
 def blade_mat():
     """Dark or pale paint, white tip band, green highlight, and a skin that burns back from the tip: every one a value you can key."""
-    m = bpy.data.materials.new('Blade'); m.use_nodes = True; t = m.node_tree; N = t.nodes.new; L = t.links.new; p = pb(m); p.inputs['Roughness'].default_value = .5; k = {}
-    for n in ('pale', 'green', 'open'): k[n] = N('ShaderNodeValue'); k[n].name = n; k[n].outputs[0].default_value = 0
-    def mix(f, a, b): x = N('ShaderNodeMix'); x.data_type = 'RGBA'; L(f, x.inputs[0]); [L(v, x.inputs[j]) if hasattr(v, 'links') else setattr(x.inputs[j], 'default_value', (*hexc(v), 1)) for j, v in ((6, a), (7, b))]; return x.outputs[2]
-    def ma(op, a, b): x = N('ShaderNodeMath'); x.operation = op; x.use_clamp = op == 'MULTIPLY_ADD'; [L(v, x.inputs[j]) if hasattr(v, 'links') else setattr(x.inputs[j], 'default_value', v) for j, v in ((0, a), (1, b))]; return x.outputs[0]
-    at = N('ShaderNodeAttribute'); at.attribute_name = 'span'; s = N('ShaderNodeSeparateXYZ'); L(at.outputs['Vector'], s.inputs[0]); r, c = s.outputs[0], s.outputs[1]
-    band = ma('MULTIPLY', ma('GREATER_THAN', r, 3.30), ma('LESS_THAN', r, 3.40)); base = mix(k['green'].outputs[0], mix(band, mix(k['pale'].outputs[0], '#090a0b', '#b9aa97'), '#e4e2dc'), '#3fae35')
-    ns = N('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 5; L(at.outputs['Vector'], ns.inputs[0]); edge = ma('ADD', ma('ADD', r, ma('MULTIPLY', ma('POWER', ma('ABSOLUTE', ma('ADD', c, .13), 0), 2), -1.3)), ma('MULTIPLY', ns.outputs[0], .05)); d = ma('SUBTRACT', edge, ma('SUBTRACT', TIP + .12, k['open'].outputs[0]))   # > 0 = skin gone
-    burn = N('ShaderNodeMapRange'); burn.inputs[1].default_value = -.07; burn.inputs[2].default_value = 0; L(d, burn.inputs[0]); L(mix(burn.outputs[0], base, '#050404'), p.inputs['Base Color']); L(ma('SUBTRACT', 1, ma('MULTIPLY', ma('GREATER_THAN', d, 0), ma('GREATER_THAN', k['open'].outputs[0], .01))), p.inputs['Alpha'])
-    L(mix(k['green'].outputs[0], '#000000', '#2fbf25'), p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .55; return m, k
+    k = {n: Value() for n in ('pale', 'green', 'open')}
+    return mat('Blade', '#090a0b', .5, values=k, glsl=f'''
+        float r = p.x, c = p.y / {CH}, n = fbm(vec3(r, c, 0.) * 5.);
+        col = mix(col, hex(0xb9aa97), pale); if (r > 3.3 && r < 3.4) col = hex(0xe4e2dc); col = mix(col, hex(0x3fae35), green);
+        float gone = r - 1.3 * pow(abs(c + .13), 2.) + .05 * n - ({TIP} + .12 - open);   // > 0 = skin gone
+        col = mix(col, hex(0x050404), clamp(gone / .07 + 1., 0., 1.)); if (gone > 0. && open > .01) alpha = 0.;
+        glow = hex(0x2fbf25) * green * .55;'''), k
 BM, KEY = blade_mat(); FOAM = mat('Core', '#d2541f', .75, bump=.5, scale=55); GLASSF = mat('Laminate', '#efe9dc', .5, bump=.3, scale=140); TORN = mat('TornCore', '#8c4a22', .85, bump=.8, scale=70)
 def foil(n=28):   # chord -0.5..0.5 (front at -), thickness
     o = []
@@ -77,21 +71,21 @@ def blade_part(name, r0, r1, n, jag0=False, jag1=False, scale=1, m=None):
     R = []
     for i in range(n):
         u = i / (n - 1); r = r0 + (r1 - r0) * u; ch = CH * scale * min(1, .35 + (r - .3) * 3); R.append([V((r + (JAG[k] * (1 - min(1, (r - r0) / .3)) if jag0 else 0) + (JAG[k] * (1 - min(1, (r1 - r) / .3)) if jag1 else 0), c[0] * ch, c[1] * ch * .92)) for k, c in enumerate(FO)])
-    o = loft(name, R, m or BM, split=50); a = o.data.attributes.new('span', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.array([(v.co.x, v.co.y / CH, 0) for v in o.data.vertices], np.float32).ravel())
-    if jag0 or jag1:   # cap at the tear shows the core; shape key bends the torn end
-        o.data.materials.append(TORN); fc = [q for q in o.data.polygons if len(q.vertices) > 4]; fc[0 if jag0 else -1].material_index = 1; o.shape_key_add(name='Basis'); s = o.shape_key_add(name='torn'); s.value = 0
-        for v, q in zip(o.data.vertices, s.data):
-            e = max(0, 1 - ((v.co.x - r0) if jag0 else (r1 - v.co.x)) / .34); w = noise.noise(v.co * 14); q.co = v.co + V((w * .03 * e, w * .05 * e + v.co.y * -.15 * e, (.055 if jag1 else .12) * e ** 2.2 + w * .035 * e + v.co.z * 1.6 * e))
-            if jag0: q.co.z += .10 * max(0, 1 - (v.co.x - r0) / 1.4) ** 2
-    return o
-rotor = link(bpy.data.objects.new('Rotor', None)); rotor.location = HUB; rotor.parent = heli; bl = []
+    o = loft(name, R, m or BM, split=50); return o if not (jag0 or jag1) else torn(o, R, jag0, r0, r1)
+def torn(o, R, jag0, r0, r1):   # the end shows the core, and step(o, 'morph', ...) bends it
+    def bent(v):
+        e = max(0, 1 - ((v.x - r0) if jag0 else (r1 - v.x)) / .34); w = noise.noise(v * 14); q = v + V((w * .03 * e, w * .05 * e + v.y * -.15 * e, (.12 if jag0 else .055) * e ** 2.2 + w * .035 * e + v.z * 1.6 * e))
+        if jag0: q.z += .10 * max(0, 1 - (v.x - r0) / 1.4) ** 2
+        return q
+    P = [v for r in R for v in r]; n = len(R[0]); k = len(R); Q = [(a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i) for a in range(k - 1) for i in range(n)]
+    o.data = geo(P, Q, [list(range(n))[::-1], list(range((k - 1) * n, k * n))], 50, [bent(v) for v in P], 1); o.mats = [o.mats[0], TORN]; return o
+rotor = empty('Rotor'); rotor.location = HUB; rotor.parent = heli; bl = []
 for k in (0, 1):
-    a = blade_part(f'Blade{k}in', .32, JOINT, 60, jag1=True); b = blade_part(f'Blade{k}out', JOINT, TIP, 50, jag0=True); e = link(bpy.data.objects.new(f'BladeRoot{k}', None)); e.parent = rotor; e.rotation_euler = (rad(4), rad(-1.2), rad(180 * k)); a.parent = b.parent = e; bl.append((e, a, b))
+    a = blade_part(f'Blade{k}in', .32, JOINT, 60, jag1=True); b = blade_part(f'Blade{k}out', JOINT, TIP, 50, jag0=True); e = empty(f'BladeRoot{k}'); e.parent = rotor; e.rotation_euler = (rad(4), rad(-1.2), rad(180 * k)); a.parent = b.parent = e; bl.append((e, a, b))
     for q in (box('Grip', (.34, .09, .06), (.24, 0, 0), SIL, .015), box('Bolt', (.05, .05, .1), (.36, 0, 0), DARK, .01), box('Horn', (.05, .14, .03), (.16, -.1, -.02), SIL, .006)): q.parent = e
 for q in (box('Teeter', (.24, .12, .1), (0, 0, .0), SIL, .03), lathe('HubCap', [(0, -.08), (.07, -.08), (.07, .06), (.045, .1), (0, .11)], (0, 0, 0), SIL)): q.parent = rotor
-for q in [o for o in rotor.children_recursive]: q.cycles.motion_steps = 5
-tail = link(bpy.data.objects.new('TailRotor', None)); tail.location = (4.72, -.30, 1.5); tail.parent = heli
-for k in (0, 180): q = plate2('TailBlade', [(.06, -.045), (.54, -.05), (.55, .05), (.06, .045)], .012, DARK, 'xz'); q.parent = tail; q.rotation_euler.y = rad(k); q.cycles.motion_steps = 5
+tail = empty('TailRotor'); tail.location = (4.72, -.30, 1.5); tail.parent = heli
+for k in (0, 180): q = plate2('TailBlade', [(.06, -.045), (.54, -.05), (.55, .05), (.06, .045)], .012, DARK, 'xz'); q.parent = tail; q.rotation_euler.y = rad(k)
 core = blade_part('Core', 3.0, TIP - .035, 24, scale=.86, m=FOAM); core.parent = bl[0][0]; ribs = [box(f'Rib{i}', (.26, .007, .010), (TIP - .165 - .035 * i, -CH * (.27 + .042 * i), .0118 - .0012 * i), GLASSF, .002) for i in range(5)]
 for q in ribs: q.parent = bl[0][0]
 
@@ -110,7 +104,7 @@ kick = lambda t: 0 if t < SHOT else min(1, (t - SHOT) / .05) * math.exp(-8 * max
 bake(gun, lambda t: dict(location=GP + (V((0, -.03, .05)) - AIM * .07) * kick(t), rotation_euler=up_(kick(t)).to_track_quat('Z', 'Y').to_euler()), SHOT, SHOT + .6)
 MUZ = GP + AIM * .23; fl = [lathe(f'Flame{i}', [(0, 0), (r * .5, l * .12), (r, l * .35), (r * .5, l * .7), (0, l)], MUZ, light_mat(f'Flash{i}', c, 5, soft=True), 16) for i, (r, l, c) in enumerate(((.05, .6, '#ffe9b8'), (.03, .34, '#ffffff')))]
 for i, o in enumerate(fl): o.rotation_euler = (AIM + V((0, 0, 0))).to_track_quat('Z', 'Y').to_euler(); show(o, SHOT, SHOT + .13); bake(o, lambda t: dict(location=GP + (V((0, -.03, .05)) - AIM * .07) * kick(t) + up_(kick(t)) * .23, rotation_euler=up_(kick(t)).to_track_quat('Z', 'Y').to_euler()), SHOT, SHOT + .13)
-lp = bpy.data.lights.new('FlashLight', 'POINT'); lp.color = (1, .85, .6); lp.shadow_soft_size = .05; lo = link(bpy.data.objects.new('FlashLight', lp)); lo.location = MUZ + AIM * .1; step(lp, 'energy', [(0, 0), (SHOT, 400), (SHOT + .13, 0)])
+step(light('FlashLight', 'point', MUZ + AIM * .1, 0, (1, .85, .6), .05).data, 'energy', [(0, 0), (SHOT, 400), (SHOT + .13, 0)])
 for i in range(5):
     q = lathe(f'Puff{i}', [(.06 * math.sin(a), -.06 * math.cos(a)) for a in [math.pi * j / 12 for j in range(13)]], MUZ, light_mat(f'Smoke{i}', '#dfe6ee', .8, .10, soft=True), 24); d = V((random.uniform(-.3, .3), random.uniform(-.2, .3), random.uniform(.2, 1.2))); show(q, SHOT + .04, SHOT + .9)
     bake(q, lambda t, d=d, i=i: dict(location=MUZ + AIM * .15 * i + d * (1 - math.exp(-3 * (t - SHOT))) * .5, scale=[1 + 2.2 * (1 - math.exp(-3.5 * (t - SHOT)))] * 3), SHOT, SHOT + .9)
@@ -121,13 +115,13 @@ U = AIM.lerp(V((-.02, .10, 1)), .55).normalized(); path = lambda t: MUZ + U * (.
 bake(bul, lambda t: dict(location=path(t), rotation_euler=U.to_track_quat('Z', 'Y').to_euler(), scale=[K * smooth([0, SHOT + .4, SHOT + 1.0, C2], [1, 1.2, 2.6, 2.6], t)] * 3), SHOT, C2)
 
 # ---------- shot 2: the number ----------
-tx = text('Rpm', '400-500\nRPM', (.18, -.1, 0), .82, mat('Number', '#a9bccb', .35, .1), depth=.05, font='<builtin>'); tx.data.space_line = .82; show(tx, C2, C3); bake(tx, lambda t: dict(location=(.18, 0, H2 + smooth([C2, C2 + .7, T('500'), C3], [3.75, 4.2, 5.0, 5.55], t))), C2, C3)
+tx = text('Rpm', '400-500\nRPM', (.18, -.1, 0), .82, mat('Number', '#a9bccb', .35, .1), depth=.05, line=.82); show(tx, C2, C3); bake(tx, lambda t: dict(location=(.18, 0, H2 + smooth([C2, C2 + .7, T('500'), C3], [3.75, 4.2, 5.0, 5.55], t))), C2, C3)
 
 # ---------- shot 4: the hit ----------
 SX = -90; e, a, b = bl[0]   # blade 0 points to -Y in this shot
-up(); rib = lambda r: V((HUB.x, -r, HOVER + HUB.z + math.tan(rad(1.2)) * r)); IMP = rib(JOINT); b2 = round_('Bullet2', .02); show(b2, C4 + 1.6, C5)
+rib = lambda r: V((HUB.x, -r, HOVER + HUB.z + math.tan(rad(1.2)) * r)); IMP = rib(JOINT); b2 = round_('Bullet2', .02); show(b2, C4 + 1.6, C5)
 bake(b2, lambda t: dict(location=IMP + V((-.35, .1, 0)) * 0 + V((0, 0, -1)) * (HIT - t) * (1.9 if t < HIT else .42) + V((0, -.12 * (t - HIT) if t > HIT else 0, 0)), rotation_euler=(0, 0, 0) if t < HIT else (1.3 * (t - HIT), .9 * (t - HIT), 0)), C4 + 1.6, C5)
-for o in (a, b): kb = o.data.shape_keys.key_blocks['torn']; step(kb, 'value', [(0, 0), (HIT, 0), (HIT + .1, 1), (C5 - 1 / FPS, 1)], True); step(kb, 'value', [(C5, 0)])
+for o in (a, b): step(o, 'morph', [(0, 0), (HIT, 0), (HIT + .1, 1), (C5 - 1 / FPS, 1)], True); step(o, 'morph', [(C5, 0)])
 def fly(t):
     u = max(0, t - HIT); u = u if t < C5 else 0; return dict(location=(1.9 * u ** 1.2, .5 * u, .75 * u - .7 * u * u), rotation_euler=(rad(75 * u), rad(-22 * u), rad(16 * u)))
 bake(b, fly, HIT, C5); step(b, 'location', [(C5, (0, 0, 0))]); step(b, 'rotation_euler', [(C5, (0, 0, 0))]); show(b, 0, None)
@@ -136,7 +130,7 @@ for i in range(26):
     bake(q, lambda t, d=d, w=w: dict(location=IMP + d * (t - HIT) * .9 + V((0, 0, -1.1)) * (t - HIT) ** 2, rotation_euler=w * (t - HIT)), HIT, C5)
 
 # ---------- keyed looks, rotor speeds, landing ----------
-step(KEY['pale'].outputs[0], 'default_value', [(0, 0), (C3, 1), (C4, .12), (C5, 0)]); step(KEY['green'].outputs[0], 'default_value', [(0, 0), (T('blade') - .15, 0), (T('blade') + .05, 1), (T('slices') + .15, 1), (T('slices') + .4, 0)], True); step(KEY['open'].outputs[0], 'default_value', [(0, 0), (OPEN, .02), (OPEN + .4, .42), (C6 - 1 / FPS, .44)], True); step(KEY['open'].outputs[0], 'default_value', [(C6, 0)])
+step(KEY['pale'], 'value', [(0, 0), (C3, 1), (C4, .12), (C5, 0)]); step(KEY['green'], 'value', [(0, 0), (T('blade') - .15, 0), (T('blade') + .05, 1), (T('slices') + .15, 1), (T('slices') + .4, 0)], True); step(KEY['open'], 'value', [(0, 0), (OPEN, .02), (OPEN + .4, .42), (C6 - 1 / FPS, .44)], True); step(KEY['open'], 'value', [(C6, 0)])
 show(core, C5, C6); [show(q, OPEN + .14, C6) for q in ribs]
 step(bl[0][0], 'rotation_euler', [(0, (rad(4), rad(-1.2), 0)), (C5, (rad(30), rad(13), 0)), (C6, (rad(4), rad(-1.2), 0))]); step(bl[0][0], 'scale', [(0, (1, 1, 1)), (C5, (1, 2.7, 2.2)), (C6, (1, 1, 1))]); step(bl[0][0], 'location', [(0, (0, 0, 0)), (C5, (.36, 0, 0)), (C6, (0, 0, 0))])   # shot 5 cheats: blade turned to the lens and wider, or the layers are too thin to see
 spin(rotor, 2, [(0, 430, 20), (C2, 430), (C3 - .02, 430), (C3, 420, 0), (C3 + .55, 300), (C3 + 1.0, 14), (C4 - .02, 9), (C4, 0, 0), (C5, 0, 0), (C6, 420, 0), (END, 380)], END)
@@ -156,8 +150,7 @@ M2 = V((-13.0, -1.9, 0)); Q = Quaternion((0, 0, 1), rad(-90)); D2 = lambda v: Q 
 arm2 = lambda s: dict(at=g2 + D2(arm(s)['at'] - GRIPAT), fingers=D2(arm(s)['fingers']), palm=D2(arm(s)['palm']), hand='grip'); f2 = 1 / FPS
 sam.pose(round(C2 * FPS) / FPS, f2, at=M2[:2], yaw=90, look=g2 + aim2 * 6, lean=-6, r=arm2(1), l=arm2(-1))
 step(gun, 'location', [(C2, M2 + D2(GP - MAN))]); step(gun, 'rotation_euler', [(C2, aim2.to_track_quat('Z', 'Y').to_euler())])
-for o in [man, *man.parent.children_recursive, gun]:
-    if o.type == 'MESH' or o is gun: show(o, 0, C5)
+for o in (man, gun): show(o, 0, C5)
 finish_acting(END)
 
 # ---------- cameras ----------
@@ -175,4 +168,4 @@ shots(cam, [
  (C6, [(C6, S3P * 1.15 + V((.8, -1.4, -.6)), hv + V((1.3, 0, -2.6)), dict(fov=54, roll=-2)), (C6 + 1.6, (8.6, -9.4, 7.2), (1.5, 0, 1.9), dict(fov=54)), (END - 1.4, (8.8, -9.5, 4.4), (2.2, 0, 1.9), dict(fov=54)), (END, (8.5, -9.3, 2.9), (2.45, 0, 1.75), dict(fov=54))]),
 ], END, jolts=[(SHOT, 1.6), (HIT, 1.3), (LAND, .35)])
 cues(END, hits=[(SHOT, 'gunshot'), (SHOT + .5, 'zip'), (HIT - .35, 'zip'), (HIT, 'crack'), (HIT, 'boom'), (OPEN, 'thud')], rotor=[(0, C2, 7, .5), (C2, C3 + .45, 7, 1.2), (C4, C5 - .5, 3, .8), (C6, END - .4, 7, .8)])
-bpy.ops.wm.save_as_mainfile(filepath=P + '/scene.blend', compress=False); print('OUT end', round(END, 2))
+save()

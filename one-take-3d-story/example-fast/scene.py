@@ -1,6 +1,5 @@
 """The rude waiter: every sentence is a new picture. Three sets: A restaurant (0, 0), B back room (16, 0), C home (32, 0)."""
 import os; exec(open(os.environ['KIT'], encoding='utf8').read())
-bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
 LAST = words(os.environ['PROJECT'])[-1]['e']; END = LAST + .75; J = 1 / FPS; Q_ = lambda t: round(t * FPS) / FPS
 # ---------- the cuts: just before the first word of each sentence, or on a word inside it ----------
 S1, S1b, S2, S2b, S3, S4, S5, S5b, S6, S6b, S7, S8, S9, S10, S11, S12, S12b, S13, S14, S14b = [Q_(max(0, x - .05)) for x in (
@@ -48,14 +47,14 @@ BM_, BI, BK = mat('BinBlue', '#1d57b5', .38, coat=.25), mat('BinInside', '#133a7
 can = [loft('BinOut', [sq(.07, .19, .20), sq(.10, .205, .215), sq(.86, .265, .275), sq(.87, .29, .30), sq(.93, .295, .305)], BM_, caps=False), loft('BinRim', [sq(.93, .295, .305), sq(.935, .285, .295), sq(.93, .262, .272)], BM_, caps=False), loft('BinIn', [sq(.93, .262, .272), sq(.86, .25, .26), sq(.12, .19, .20)], BI, caps=False), box('BinFloor', (.38, .40, .03), (0, 0, .11), BI, 0), tube('BinAxle', [(.2, -.25, .1), (.2, .25, .1)], .012, BK), tube('BinHandle', [(.30, -.2, .90), (.37, -.2, .93), (.37, .2, .93), (.30, .2, .90)], .014, BM_)]
 for s in (-1, 1): w = lathe('BinWheel', [(0, -.025), (.09, -.025), (.1, -.018), (.1, .018), (.09, .025), (0, .025)], (.2, s * .26, .1), BK, 32); w.rotation_euler.x = rad(90); can.append(w)
 for y in (-.12, 0, .12): can.append(box('BinRibs', (.02, .03, .55), (-.245, y, .5), BM_, .008)); can[-1].rotation_euler.y = rad(-4.5)
-binn = group('Bin', can); lid = link(bpy.data.objects.new('BinLid', None)); lid.parent = binn; lid.location = (.30, 0, .945)
+binn = group('Bin', can); lid = empty('BinLid'); lid.parent = binn; lid.location = (.30, 0, .945)
 for q in (box('LidTop', (.62, .64, .03), (-.30, 0, .02), BM_, .012), box('LidLip', (.05, .3, .03), (-.62, 0, .012), BM_, .01)): q.parent = lid
 BINX = B + .86; BINY = -.12
 
 # ---------- set C: home ----------
 C = 32
 room(6, 5.6, 3.0, (C, 0), wall='#3f8f8b', low='#2f5f7a', trim='#d08a45', openings={'S': [(0, 1.8, .9, 2.4, 'window')], 'E': [(0, 2.4, .9, 2.4, 'window')]}, name='Own')
-sofa = lib('sofa_02', (C, 1.25, 0), 0, .82); lib('wooden_display_shelves_01', (C + 1.9, 2.5, 0), 0, 1.9); lib('decorative_book_set_01', (C + 1.7, 2.5, .95), 0, .2); lib('potted_plant_01', (C - 2.4, 2.2, 0), 0, 1.5); lib('potted_plant_02', (C + 2.4, -2.2, 0), 40, 1.3); lib('potted_plant_01', (C - 2.4, -2.2, 0), 70, 1.4)
+sofa = lib('sofa_02', (C, 1.25, 0), 0, .82); lib('wooden_display_shelves_01', (C + 1.9, 2.5, 0), 0, 1.9); lib('book_encyclopedia_set_01', (C + 1.7, 2.5, .95), 0, .2); lib('potted_plant_01', (C - 2.4, 2.2, 0), 0, 1.5); lib('potted_plant_02', (C + 2.4, -2.2, 0), 40, 1.3); lib('potted_plant_01', (C - 2.4, -2.2, 0), 70, 1.4)
 for x, k in ((-1.3, 3), (-.45, 0), (.4, 2)): art((C + x, 2.8, 1.95), 0, .62, .8, k)
 box('Rug', (2.6, 2.0, .015), (C, -.2, .008), mat('Rug', '#b8452f', .95, bump=.6, scale=200), .004); pendant(C - 1, .2, 3.0); pendant(C + 1, -.6, 3.0); string_lights((C - 2.9, 2.72, 2.72), (C + 2.9, 2.72, 2.72), 6)
 
@@ -63,7 +62,7 @@ box('Rug', (2.6, 2.0, .015), (C, -.2, .008), mat('Rug', '#b8452f', .95, bump=.6,
 world(rot=150, strength=1.6); sun((.35, .85, -.62), 4.2); soft_ceiling(0, 0, 5.5, 5, 3.0, 95); back = soft_ceiling(B, 0, 3.6, 3.4, 2.8, 85, '#fff0d8'); soft_ceiling(C, 0, 4.5, 4, 2.9, 80)
 window_light((-2.4, -3.35, 1.8), (0, 0, 1.0), power=120); window_light((2.4, -3.35, 1.8), (0, 0, 1.0), power=120); window_light((B + 3.4, -.2, 1.7), (B, 0, 1.0), (1.0, 1.9), 70, '#e8f4ff'); window_light((B - 1.6, -2.3, 2.0), (B, .3, 1.1), (1.4, 1.2), 55, '#ffe9cf'); window_light((C + 2.9, 0, 1.7), (C, 0, 1), power=90); window_light((C - 2.2, -2.2, 1.9), (C, .6, 1), power=80)
 step(back.data, 'energy', [(0, 85), (S12b, 150)])
-bl = bpy.data.lights.new('BinGlow', 'POINT'); bl.energy = 14; bl.shadow_soft_size = .1; bl.color = (.8, .9, 1); blo = link(bpy.data.objects.new('BinGlow', bl)); blo.location = (BINX - .12, BINY + .1, .35); show(blo, S6, S6b)
+show(light('BinGlow', 'point', (BINX - .12, BINY + .1, .35), 14, (.8, .9, 1)), S6, S6b)
 look()
 
 # ---------- cast ----------
@@ -75,7 +74,7 @@ g1 = Actor(person('Gwen', 'f', hair='bangsbob', hair_color='#b5742e', skin='youn
 g2 = Actor(person('Omar', 'm', age=.55, hair='afro', hair_color='#17110e', skin='young_african_male', race='african', wear=[SHOES, (PANTS, '#3a4256'), ('elvs_crude_t-shirt_male', '#7a4ea3')]), at=(2.78, 2.43), face=6, seat=.47)
 g3 = Actor(person('Olaf', 'm', age=.78, hair='short3', hair_color='#a5a29c', weight=.6, wear=[SHOES, (PANTS, '#4a4038'), ('namuhekam_male_polo_shirt', '#d9d2c2')]), at=(2.22, 3.02), face=0)
 def stache(name):   # origin in the middle, looks to -Y
-    e = link(bpy.data.objects.new(name, None)); m = mat('Stache', '#120d0b', .8, bump=.6, scale=300)
+    e = empty(name); m = mat('Stache', '#120d0b', .8, bump=.6, scale=300)
     for s in (-1, 1): q = loft('StacheHalf', [oval((s * .032 * u, -.004 - .004 * math.sin(math.pi * u) + .010 * u * u, .007 * math.sin(2.6 * u) - .012 * u * u + .004 * max(0, u - .7) * 8), .0055 * (1 - u) ** .5 + .0005, .0085 * (1 - u) ** .55 + .0008, 16) for u in [i / 12 for i in range(13)]], m, split=0); q.parent = e
     return e
 MOU = V((0, -.041, -.063))   # moustache place seen from between the eyes, in his own space (forward = -Y)
@@ -94,13 +93,10 @@ def cake(name):
     return group(name, P)
 def ringbox(name, ring=True):
     """Red box, origin at the bottom middle, opens to -Y. Returns (box, lid): lid.rotation_euler.x = 0 shut, -1.75 open."""
-    s = .064; P = [box(name + 'B', (s, s, .030), (0, 0, .015), RED, .005), box(name + 'C', (s - .010, s - .010, .006), (0, 0, .0295), CUSH, .002)]; e = group(name, P); l = link(bpy.data.objects.new(name + 'Lid', None)); l.parent = e; l.location = (0, s / 2, .031)
+    s = .064; P = [box(name + 'B', (s, s, .030), (0, 0, .015), RED, .005), box(name + 'C', (s - .010, s - .010, .006), (0, 0, .0295), CUSH, .002)]; e = group(name, P); l = empty(name + 'Lid'); l.parent = e; l.location = (0, s / 2, .031)
     for q in (box(name + 'T', (s, s, .024), (0, -s / 2, .013), RED, .005), box(name + 'U', (s - .012, s - .012, .002), (0, -s / 2, .0006), CUSH, .001), box(name + 'V', (.008, .003, .008), (0, -s - .001, .003), GOLD, .001)): q.parent = l
     if ring:
-        bm = bmesh.new(); n, k = 40, 10; R = [[bm.verts.new(((.0125 + .0016 * math.cos(b)) * math.cos(a), .0016 * math.sin(b), (.0125 + .0016 * math.cos(b)) * math.sin(a))) for b in [math.tau * j / k for j in range(k)]] for a in [math.tau * i / n for i in range(n)]]
-        for i in range(n):
-            for j in range(k): bm.faces.new((R[i][j], R[(i + 1) % n][j], R[(i + 1) % n][(j + 1) % k], R[i][(j + 1) % k]))
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); r = mesh(name + 'Ring', bm, GOLD, True); r.location = (0, -.004, .040); r.parent = e
+        r = tube(name + 'Ring', [(.0125 * math.cos(a), 0, .0125 * math.sin(a)) for a in np.arange(20) * math.tau / 20], .0016, GOLD, True); r.location = (0, -.004, .040); r.parent = e
         d = lathe(name + 'Gem', [(0, -.006), (.0065, .001), (.0045, .0035), (0, .0035)], (0, -.004, .0575), mat('Diamond', '#f4fbff', .0, trans=1, emit=.35), 8); d.parent = e
     return e, l
 def soda(x, y, z):
@@ -113,7 +109,7 @@ PL = dict(fingers=(0, 1, -.05), palm=(0, 0, -1), hand='pinch'); plate_from = lam
 CP = V((.08, .36, .75)); c1 = cake('CakeA'); c1.location = CP; tg = T('snatched') + .10; g = lambda p: dict(PL, at=p)
 gp = (-(CP.y - .28), .80 - CP.x - .245, CP.z + .040)
 ella.pose(0, snap=True, face='smile', look=CP + V((0, 0, .08)), lean=10, l='lap', r=dict(at=V((-.12, .44, .97)), fingers=V((.5, -.6, -.6)), palm=V((.3, 0, -1)), hand='pinch')); ben.pose(0, snap=True, face='neutral', look=ella, arms='table')
-hold(fk[0], ella, 'r', 0, None); show(fk[0], 0, S1b); up(); fk[0].location = ella.palm('r', out=.02, along=.15); fk[0].rotation_euler = (rad(-35), 0, rad(-38))
+hold(fk[0], ella, 'r', 0, None); show(fk[0], 0, S1b); fk[0].location = ella.palm('r', out=.02, along=.15); fk[0].rotation_euler = (rad(-35), 0, rad(-38))
 wai.pose(0, snap=True, face='stern', look=CP, lean=16, l='down', r=g((gp[0] - .1, gp[1] - .42, gp[2] + .30))); wai.pose(tg, .26, lean=38, r=g(gp)); hold(c1, wai, 'r', tg)
 up_p = (-.30, .13, 1.20); wai.pose(tg + .34, .30, lean=2, look=ella, r=g(up_p)); ella.pose(tg + .12, .2, face='shock', look=wai, lean=2); ella.pose(S1b + .25, .3, r=dict(at=V((.12, .50, 1.05)), fingers=V((1, -.3, .3)), palm=V((0, 0, -1)), hand='open'), l='table')
 wai.pose(S1b + .5, .4, r=g((-.30, .14, 1.23)), lean=-3)
@@ -140,7 +136,7 @@ bx = lambda t: W5 + (wx1 - W5) * ez(max(0, min(1, (t - w0) / (w1 - w0)))) - .54
 bake(binn, lambda t: dict(location=(BINX if t > S5b else bx(t), BINY, .004 * abs(math.sin(t * 46)) if t < S5b else 0), rotation_euler=(rad(1.4 * math.sin(t * 31)) if t < S5b else 0, rad(7 * max(0, 1 - (t - S5) * 4)) if t < S5b else 0, 0)), S5, S6)
 ella.pose(S5, J, seat=.47, face='worry', look=V((BINX, BINY, .9)), lean=2, tilt=0, l='table', r='chest'); ella.pose(S5b + .15, .25, face='shock', lean=-8, look=wai)
 up5 = (-.10, .02, 1.46)
-wai.pose(S5b, J, at=(WX, BINY), yaw=-90, lean=4, l=HB(1), r=g((-.50, .08, 1.30)), look=ella); up(); c2.rotation_euler = (0, 0, 0); c2.location = wr(wai, plate_from((-.50, .08, 1.30))); hold(c2, wai, 'r', S5b)
+wai.pose(S5b, J, at=(WX, BINY), yaw=-90, lean=4, l=HB(1), r=g((-.50, .08, 1.30)), look=ella); c2.rotation_euler = (0, 0, 0); c2.location = wr(wai, plate_from((-.50, .08, 1.30))); hold(c2, wai, 'r', S5b)
 bake(lid, lambda t: dict(rotation_euler=(0, rad(smooth([S5b, S5b + .18, S5b + .46, S5b + .6], [0, 0, 262, 250], t)), 0)), S5b, S5b + .7); step(lid, 'rotation_euler', [(0, (0, 0, 0))])
 # ---------- 6: cake over the bin ----------
 over = (-.13, .195, 1.24); wai.pose(S6, J, r=g((-.18, .06, 1.38)), look=V((BINX - .2, BINY, .9)), face='angry', lean=10); wai.pose(S6 + .30, .28, lean=24, r=dict(PL, at=over, fingers=(0, 1, -.42), palm=(0, -.42, -1)))
@@ -148,19 +144,19 @@ wai.pose(S6b, .3, r=dict(PL, at=over, fingers=(.12, 1, -.36), palm=(.2, -.36, -1
 ella.pose(S6b, J, face='shock', look=V((BINX, BINY, 1.25)), lean=6, l='table', r='table'); ella.pose(S6b + .28, .26, lean=22, l=dict(at=V((B + .42, .30, 1.10)), fingers=V((.8, -.6, .5)), palm=V((.5, -.6, -.4)), hand='open'), r=dict(at=V((B + .02, .28, 1.14)), fingers=V((.7, -.7, .5)), palm=V((.5, -.6, -.4)), hand='open'))
 # ---------- 7: calm Ben ----------
 SO = (-.02, .30, .98); so = dict(at=(-.115, .235, 1.02), fingers=(.75, .75, 0), palm=(.75, -.75, 0), hand='grip'); ben.pose(S7, J, face='smug', look=V((B + .9, -.5, 1.15)), lean=3, l='table', r=so); cup = soda(*wr(ben, SO)); cup.rotation_euler.z = rad(0); hold(cup, ben, 'r', S7); show(cup, S7, S10)
-FACES['sip'] = {'mouth-pursing': 1.2, 'eyebrows-up': .9, 'eye-slit': .3}; S7b = Q_(T('sipped') - .06); ben.pose(S7b - .06, .3, face='sip', lean=9, look=V((B + .9, .1, 1.15)), tilt=0); up()
+FACES['sip'] = {'mouth-pursing': 1.2, 'eyebrows-up': .9, 'eye-slit': .3}; S7b = Q_(T('sipped') - .06); ben.pose(S7b - .06, .3, face='sip', lean=9, look=V((B + .9, .1, 1.15)), tilt=0)
 Mo = ben.r.matrix_world.inverted() @ (ben.eyes() + V((.046, 0, -.076)) + V((.018, 0, -.19))); so2 = dict(so, at=(Mo.x - .095, -Mo.y - .065, Mo.z + .04)); ben.pose(S7b - .06, .3, r=so2); ben.pose(S8 - .05, .4, look=V((B + .3, .7, 1.2)), tilt=-3)
 # ---------- 8, 9: into the bin ----------
 dn = lambda z, x=.44, y=.02: dict(at=(y, x, z), fingers=(0, .25, -1), palm=(-1, 0, 0), hand='rest'); side_c = (-.50, .02, 1.12)
 wai.pose(S8, J, r=g(side_c), lean=16, face='stern', look=V((BINX, BINY, .6)), l=dn(1.12)); wai.pose(S8 + .42, .34, lean=44, l=dn(.76, .50), face='disgust'); wai.pose(S8 + .75, .28, l=dn(.72, .46, .08), tilt=8); wai.pose(S9 - .08, .3, l=dn(.76, .50, -.04), tilt=-6)
 ella.pose(S8, J, face='disgust', lean=-6, l='chest', r='table', look=V((BINX, BINY, .9)))
 b1, _ = ringbox('BoxA', False); upb = dict(at=(.17, .36, 1.12), fingers=(-.15, .8, .75), palm=(-.85, .3, 0), hand='pinch')
-wai.pose(S9, J, l=dict(upb, at=(.08, .42, .86)), lean=36, tilt=0, face='smug', look=V((BINX, BINY, 1.0))); wai.pose(T('tiny') + .02, .55, l=upb, lean=8, look=ella); up(); b1.location = wai.palm('l', out=.045, along=.135) - V((0, 0, .025)); b1.rotation_euler.z = rad(-90); hold(b1, wai, 'l', T('tiny') + .02, S10 + .30)
+wai.pose(S9, J, l=dict(upb, at=(.08, .42, .86)), lean=36, tilt=0, face='smug', look=V((BINX, BINY, 1.0))); wai.pose(T('tiny') + .02, .55, l=upb, lean=8, look=ella); b1.location = wai.palm('l', out=.045, along=.135) - V((0, 0, .025)); b1.rotation_euler.z = rad(-90); hold(b1, wai, 'l', T('tiny') + .02, S10 + .30)
 # (the box is glued from the moment it is up; before that it follows the same hand backwards, see below)
 # ---------- 10: the toss ----------
 rel = S10 + .30; cat = T('boyfriend', 2) + .16
 wai.pose(S10, J, l=dict(upb, at=(.10, .30, 1.06)), look=ben, face='smug', lean=4); wai.pose(rel, .22, l=dict(upb, at=(.04, .62, 1.30)), lean=12); P0 = wai.palm('l', out=.045, along=.135) - V((0, 0, .025)); wai.pose(rel + .25, .22, l=dict(at=(.04, .62, 1.38), fingers=(0, 1, .4), palm=(0, 0, 1), hand='open'))
-ben.pose(S10, J, face='neutral', look=wai, lean=0, tilt=0, l='table', r='table'); CA = dict(at=(.02, .34, 1.13), fingers=(-.3, .8, .55), palm=(0, -.45, 1), hand='cup'); ben.pose(cat, .28, l=dict(CA, at=(.09, .33, 1.13), fingers=(-.45, .8, .4)), r=dict(CA, at=(-.09, .33, 1.13), fingers=(.45, .8, .4)), face='smile'); up(); P1 = ben.palm('r', out=.05, along=.10).lerp(ben.palm('l', out=.05, along=.10), .5)
+ben.pose(S10, J, face='neutral', look=wai, lean=0, tilt=0, l='table', r='table'); CA = dict(at=(.02, .34, 1.13), fingers=(-.3, .8, .55), palm=(0, -.45, 1), hand='cup'); ben.pose(cat, .28, l=dict(CA, at=(.09, .33, 1.13), fingers=(-.45, .8, .4)), r=dict(CA, at=(-.09, .33, 1.13), fingers=(.45, .8, .4)), face='smile'); P1 = ben.palm('r', out=.05, along=.10).lerp(ben.palm('l', out=.05, along=.10), .5)
 arc = lambda t: (lambda u: P0.lerp(P1, u) + V((0, 0, .95 * u * (1 - u))))(max(0, min(1, (t - rel) / (cat - rel))))
 # ---------- 11: the ring ----------
 BP = V((B - .20, .25, 1.02)); byaw = 150; b2, l2 = ringbox('BoxB'); b2.location = BP; b2.rotation_euler.z = rad(byaw); show(b2, S11, S14); opn = T('ring') - .12
@@ -178,7 +174,7 @@ ben.pose(S12b, J, twist=0, lean=2, look=ella, face='grin', l=dict(at=(.10, .42, 
 step(b2, 'location', [(0, BP), (S12b, V((B - .42, .02, 1.045)))]); step(b2, 'rotation_euler', [(0, (0, 0, rad(byaw))), (S12b, (0, 0, rad(60)))])
 random.seed(5); CC = ['#ffcf3a', '#e0597f', '#3fb6c9', '#6fce5a', '#ffffff', '#e8553a']
 for i in range(150):
-    q = box(f'Conf{i}', (.022, .014, .001), (0, 0, 0), mat('Conf' + CC[i % 6], CC[i % 6], .4, emit=.25), 0); q.modifiers.clear(); a = V((B + random.uniform(-1.3, 1.3), random.uniform(-1.0, 1.7), random.uniform(1.7, 2.7))); ph, w = random.uniform(0, 6), V((random.uniform(-9, 9), random.uniform(-9, 9), random.uniform(-5, 5))); v = random.uniform(.35, .75); show(q, S12b, S14)
+    q = box(f'Conf{i}', (.022, .014, .001), (0, 0, 0), mat('Conf' + CC[i % 6], CC[i % 6], .4, emit=.25), 0); a = V((B + random.uniform(-1.3, 1.3), random.uniform(-1.0, 1.7), random.uniform(1.7, 2.7))); ph, w = random.uniform(0, 6), V((random.uniform(-9, 9), random.uniform(-9, 9), random.uniform(-5, 5))); v = random.uniform(.35, .75); show(q, S12b, S14)
     bake(q, lambda t, a=a, ph=ph, w=w, v=v: dict(location=a + V((.07 * math.sin(3 * t + ph), .07 * math.cos(2.6 * t + ph), .35 * (1 - math.exp(-6 * (t - S12b))) - v * (t - S12b))), rotation_euler=w * t), S12b, S14)
 # ---------- 13: yes ----------
 ella.pose(S13, J, face='cry', look=V((B - .30, -.1, 1.20)), lean=2, l='chest', r='chest'); ella.pose(T('yes') + .10, .22, face='relief', lean=14, tilt=6); ella.face(T('yes') + .2, {'mouth-corner-puller': 1.1, 'mouth-part-later': .6, 'eyebrows-inner-up': .9, 'eye-slit': .2}, .2)
@@ -192,10 +188,7 @@ wai.pose(S14b, J, at=(C + .84, .60), yaw=-90, face='stern', look=CC3, lean=12, l
 finish_acting(END)
 bake(b1, lambda t: dict(location=arc(t), rotation_quaternion=Euler((9 * (t - rel), 4 * (t - rel), rad(-90))).to_quaternion()), rel, cat); show(b1, S9, S11)
 # the box rides up with the hand before its hold begins
-h1 = wai.ctl['handl']; tt = T('tiny') + .02; sc.frame_set(round(tt * FPS) + 1); rel_m = h1.matrix_world.inverted() @ b1.matrix_world
-R = []
-for f in range(round(S9 * FPS), round(tt * FPS)): sc.frame_set(f + 1); R.append((f, h1.matrix_world @ rel_m))
-for f, M in R: b1.location, b1.rotation_quaternion = M.to_translation(), M.to_quaternion(); b1.keyframe_insert('location', frame=f + 1); b1.keyframe_insert('rotation_quaternion', frame=f + 1)
+h1 = wai.ctl['handl']; tt = Q_(T('tiny') + .02); K1 = h1.mw(tt).inverted() @ b1.mw(tt); bake(b1, lambda t: dict(location=(h1.mw(t) @ K1).translation, rotation_quaternion=(h1.mw(t) @ K1).to_quaternion()), S9, tt - J)
 
 # ---------- camera: a hard cut on every sentence ----------
 cam = camera(); cut = lambda **k: dict(k, cut=True); bc = V((BINX, BINY, 0)); fl = lambda t: P0 + V((-.03, 0, .0)) if t < rel else arc(t)
@@ -228,4 +221,4 @@ sc['whoosh'] = []   # hard cuts need no whoosh each: only what really flies thro
 cues(END, tension=(0, S7), joke=(S7, S8), warm=(opn, END), hits=[(tg, 'swish', .6), (tg + .04, 'plate', .5), (S1b, 'thud', .5), (S2b + .02, 'steps', .55), (S3, 'gasp', .4), (S5, 'wheels', .55, S5b - S5 + .1), (S5b + .18, 'lid', .7), (S6 + .3, 'swish', .35),
     (S7b + .12, 'slurp', .6, S8 - S7b), (S8 + .15, 'rummage', .6, S9 - S8), (rel, 'swish', .6), (cat, 'catch', .7), (opn, 'sparkle', .45), (tm + .17, 'rip', .55), (S12b, 'popper', .65), (S12b + .05, 'cheer', .4, S14 - S12b), (ts, 'swish', .6), (ts + .04, 'plate', .5)])
 import json; json.dump(dict(shots=[0] + cuts, grab=tg, point=S2 + .3, lid=S5b + .46, over=S6 + .45, sip=T('sipped'), dive=S8 + .42, boxup=S9, toss=rel, catch=cat, open=opn, peel=tm, party=S12b, yes=T('yes'), regrab=ts, end=END), open(os.environ['PROJECT'] + '/events.json', 'w'), indent=1)
-gpu(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.environ['PROJECT'], 'scene.blend')); print('OUT end', round(END, 2))
+save()

@@ -1,5 +1,4 @@
 import os; exec(open(os.environ['KIT'], encoding='utf8').read())
-bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
 END = words(os.environ['PROJECT'])[-1]['e'] + .45
 
 # ---------- set 1: the office ----------
@@ -20,7 +19,7 @@ box('Credenza', (2.6, .42, .78), (0, 3.22, 0), mat('CredenzaWhite', '#ece6da', .
 # ---------- set 2: her own office, for the last line ----------
 OX = 16
 room(6, 5.6, 3.0, (OX, 0), wall='#3f8f8b', low='#2f5f7a', trim='#d08a45', openings={'S': [(0, 1.4, 0, 2.5, 'door')], 'E': [(0, 2.4, .9, 2.4, 'window')], 'W': [(0, 2.0, .9, 2.4, 'window')]}, name='Own')
-desk(OX, 0, 1.7, .8, body='#e0a63c'); office_chair(OX, .66, col='#b8452f'); laptop(OX + .48, .12, .75, 14); lib('sofa_02', (OX - 1.9, 2.2, 0), 0, .8); lib('wooden_display_shelves_01', (OX + 1.8, 2.5, 0), 0, 1.9); lib('decorative_book_set_01', (OX + 1.6, 2.5, .95), 0, .2)
+desk(OX, 0, 1.7, .8, body='#e0a63c'); office_chair(OX, .66, col='#b8452f'); laptop(OX + .48, .12, .75, 14); lib('sofa_02', (OX - 1.9, 2.2, 0), 0, .8); lib('wooden_display_shelves_01', (OX + 1.8, 2.5, 0), 0, 1.9); lib('book_encyclopedia_set_01', (OX + 1.6, 2.5, .95), 0, .2)
 for x, k in ((-1.5, 3), (-.6, 0), (.3, 2)): art((OX + x, 2.8, 1.95), 0, .62, .8, k)
 lib('potted_plant_01', (OX - 2.5, -2.3, 0), 0, 1.5); lib('potted_plant_02', (OX + 2.5, -2.3, 0), 40, 1.3); pendant(OX - 1, .2, 3.0); pendant(OX + 1, .2, 3.0); string_lights((OX - 2.9, 2.72, 2.72), (OX + 2.9, 2.72, 2.72), 6)
 
@@ -28,7 +27,7 @@ lib('potted_plant_01', (OX - 2.5, -2.3, 0), 0, 1.5); lib('potted_plant_02', (OX 
 world(rot=150, strength=1.6); sun((.35, .85, -.62), 4.2)
 soft_ceiling(0, 0, 5.5, 5, 3.0, 95); soft_ceiling(OX, 0, 4.5, 4, 2.9, 75)
 window_light((-2.4, -3.35, 1.8), (0, 0, 1.0), power=120); window_light((2.4, -3.35, 1.8), (0, 0, 1.0), power=120); window_light((OX + 2.9, 0, 1.7), (OX, 0, 1), power=90); window_light((OX - 2.9, 0, 1.7), (OX, 0, 1), power=90); window_light((-3.7, -1.9, 1.6), (0, 0, 1), (.9, 1.8), 40)
-b = bpy.data.lights.new('Hall', 'POINT'); b.energy = 90; b.shadow_soft_size = .6; link(bpy.data.objects.new('Hall', b)).location = (-5, -1.9, 2.6)
+light('Hall', 'point', (-5, -1.9, 2.6), 90, size=.6)
 look()
 
 # ---------- cast ----------
@@ -99,5 +98,4 @@ take(cam, [
  (T('cardboard', 2) - .1, (OX + .10, -.20, 1.28), (OX, .55, 1.20), dict(to=(OX + .06, -.08, 1.27), roll=4)),
 ], END)
 cues(END, tension=(0, T('reached')), joke=(T('reached'), t_man), warm=(t_man, END), hits=[(t_drop, 'thud'), (T('box', 2) + .35, 'pop'), (t_sign, 'riser'), (t_man, 'sparkle'), (t_panic + .1, 'boom')])
-sc['END'] = END; print('OUT end', round(END, 2), 'frames', sc.frame_end)
-gpu(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.environ['PROJECT'], 'scene.blend'))
+save()
